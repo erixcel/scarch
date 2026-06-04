@@ -1,0 +1,17 @@
+# Scarch ignore patterns
+# One pattern per line. Lines starting with # are ignored.
+
+.git/**
+node_modules/**
+out/**
+dist/**
+build/**
+coverage/**
+.angular/**
+.next/**
+.nuxt/**
+.svelte-kit/**
+.turbo/**
+.vite/**
+.cache/**
+**/*.map

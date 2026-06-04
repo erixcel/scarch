@@ -1,0 +1,174 @@
+{
+  "name": "scarch",
+  "displayName": "Scarch",
+  "description": "Tracks workspace file changes and prints modified files after an idle window.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:scarch.dashboard",
+    "onLanguageModelTool:scarch_reportChanges",
+    "onCommand:scarch.showChangedFiles",
+    "onCommand:scarch.clearChangedFiles",
+    "onCommand:scarch.printGitModifiedFiles",
+    "onCommand:scarch.runAutomaticReview",
+    "onCommand:scarch.startWatching",
+    "onCommand:scarch.stopWatching"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "scarch",
+          "title": "Scarch",
+          "icon": "media/scarch.svg"
+        }
+      ]
+    },
+    "views": {
+      "scarch": [
+        {
+          "id": "scarch.dashboard",
+          "name": "Dashboard",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "scarch.showChangedFiles",
+        "title": "Scarch: Show Changed Files"
+      },
+      {
+        "command": "scarch.clearChangedFiles",
+        "title": "Scarch: Clear Changed Files"
+      },
+      {
+        "command": "scarch.printGitModifiedFiles",
+        "title": "Scarch: Print Git Modified Files"
+      },
+      {
+        "command": "scarch.runAutomaticReview",
+        "title": "Scarch: Run Automatic Review"
+      },
+      {
+        "command": "scarch.startWatching",
+        "title": "Scarch: Start Watching"
+      },
+      {
+        "command": "scarch.stopWatching",
+        "title": "Scarch: Stop Watching"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "scarch_reportChanges",
+        "tags": [
+          "workspace",
+          "changes",
+          "scarch"
+        ],
+        "toolReferenceName": "scarchChanges",
+        "displayName": "Scarch Changes",
+        "modelDescription": "Reports workspace files that Scarch has observed as created, changed, or deleted since the last clear. Use after coding tasks to summarize local file modifications detected by the Scarch extension. This tool only reports file activity observed while Scarch was active; it does not read private chat history.",
+        "userDescription": "Report workspace file changes tracked by Scarch.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(diff)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Scarch",
+      "properties": {
+        "scarch.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable Scarch file watching and automatic review."
+        },
+        "scarch.idleMilliseconds": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 500,
+          "description": "Milliseconds without file activity before Scarch prints the collected file changes."
+        },
+        "scarch.showOutputOnAgentIdle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Scarch output channel when a quiet period is detected."
+        },
+        "scarch.ignore": {
+          "type": "array",
+          "default": [
+            ".git/**",
+            "node_modules/**",
+            "out/**",
+            "dist/**",
+            "build/**",
+            "coverage/**",
+            ".angular/**",
+            ".next/**",
+            ".nuxt/**",
+            ".svelte-kit/**",
+            ".turbo/**",
+            ".vite/**",
+            ".cache/**"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Workspace-relative folders or glob-like patterns that Scarch should ignore. Examples: .angular/**, dist/**, src/generated/**, **/*.map"
+        },
+        "scarch.ignoreFile": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute file path containing ignore patterns, one per line. Lines starting with # are ignored."
+        },
+        "scarch.rulesFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute folder path containing JavaScript rule files. Each .js file can export a function or a check function."
+        },
+        "scarch.autoReview.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically trigger a review after Scarch detects a quiet period with file changes."
+        },
+        "scarch.autoReview.autoSend": {
+          "type": "boolean",
+          "default": true,
+          "description": "When using Antigravity, send the review request immediately instead of only placing it in the agent input box."
+        },
+        "scarch.autoReview.prompt": {
+          "type": "string",
+          "default": "Revisa los cambios recientes. Busca bugs, riesgos, regresiones y problemas de calidad. Responde con hallazgos concretos por archivo y linea cuando sea posible.",
+          "description": "Prompt sent to the Antigravity agent when automatic review runs."
+        },
+        "scarch.autoReview.command": {
+          "type": "string",
+          "default": "",
+          "description": "Optional VS Code command ID to execute when Antigravity's agent-panel API is unavailable."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@types/vscode": "^1.100.0",
+    "typescript": "^5.4.5"
+  }
+}
